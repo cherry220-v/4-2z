@@ -12,10 +12,12 @@ include/
 
 Dockerfile
 docker-compose.yml
+compose.yaml
 .dockerignore
 
 *.sqlite3
-db.sqlite3
+db.sqlite3*
+data/
 media/
 staticfiles/
 
@@ -27,3 +29,4 @@ staticfiles/
 *.log
 .env
 .env.*
+!.env.example

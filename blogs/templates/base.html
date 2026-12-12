@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Z{% endblock %}</title>
+    <title>{% block title %}Блог{% endblock %}</title>
 
     {% bootstrap_css %}
     {% bootstrap_javascript jquery='full' %}
@@ -266,7 +266,7 @@
 
         <a class="navbar-brand" href="{% url 'posts-list' %}">
             <i class="fas fa-layer-group mr-1"></i>
-            Z
+            Блог
         </a>
 
         <button class="navbar-toggler"
@@ -291,19 +291,14 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fas fa-newspaper mr-1"></i>
-                        Статьи
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fas fa-envelope mr-1"></i>
-                        Контакты
-                    </a>
-                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'post_create' %}">
+                            <i class="fas fa-plus mr-1"></i>
+                            Новая публикация
+                        </a>
+                    </li>
+                {% endif %}
 
             </ul>
 
@@ -348,12 +343,6 @@
                                 Профиль
                             </a>
 
-                            <a class="dropdown-item"
-                               href="#">
-                                <i class="fas fa-cog mr-2"></i>
-                                Настройки
-                            </a>
-
                             <div class="dropdown-divider"></div>
 
                             <form method="post"
@@ -387,7 +376,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-outline-light btn-sm ml-lg-2"
+                        <a class="btn btn-outline-primary btn-sm ml-lg-2"
                            href="{% url 'register' %}">
 
                             <i class="fas fa-user-plus mr-1"></i>
@@ -426,7 +415,7 @@
 
                 <span class="font-weight-bold">
                     <i class="fas fa-layer-group mr-1"></i>
-                    Z
+                    Блог
                 </span>
 
                 <span class="text-muted ml-2">
@@ -437,17 +426,9 @@
 
             <div class="col-md-6 text-center text-md-right">
 
-                <a href="#"
-                   class="text-muted mr-3"
-                   title="Контакты">
-                    <i class="fas fa-envelope"></i>
-                </a>
-
-                <a href="#"
-                   class="text-muted"
-                   title="О приложении">
-                    <i class="fas fa-info-circle"></i>
-                </a>
+                <span class="text-muted">
+                    Учебный проект на Django
+                </span>
 
             </div>
 

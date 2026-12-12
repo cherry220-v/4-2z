@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+        <article class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+
+                <div class="d-flex align-items-center">
+
+                    <div class="mr-3">
+                        <div class="rounded-circle bg-secondary text-white
+                                    d-flex align-items-center justify-content-center"
+                             style="width: 42px; height: 42px;">
+
+                            <i class="fas fa-user"></i>
+
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1 text-break">
+
+                        <span class="font-weight-bold post-author">
+                            {{ post.owner.username }}
+                        </span>
+
+                        <small class="text-muted d-block">
+                            Опубликовано {{ post.date_added|date:"d.m.Y H:i" }}
+                            {% if post.updated_at and post.updated_at != post.date_added %}
+                                &middot; изменено {{ post.updated_at|date:"d.m.Y H:i" }}
+                            {% endif %}
+                        </small>
+
+                    </div>
+
+                    {% if user == post.owner %}
+
+                        <a class="btn btn-sm btn-outline-secondary mr-2"
+                           href="{% url 'post_edit' post.pk %}">
+
+                            <i class="fas fa-edit mr-1"></i>
+                            Редактировать
+
+                        </a>
+
+                        <a class="btn btn-sm post-menu-btn text-danger"
+                           href="{% url 'post_delete' post.pk %}">
+
+                            <i class="fas fa-trash"></i>
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- Содержимое публикации -->
+            <div class="card-body text-break">
+
+                <h1 class="h3 font-weight-bold mb-3">
+                    {{ post.title }}
+                </h1>
+
+                <p class="card-text">
+                    {{ post.text|linebreaksbr }}
+                </p>
+
+                <!-- Хэштеги -->
+                {% if post.hashtags.all %}
+
+                    <div class="mt-3 mb-1">
+
+                        {% for hashtag in post.hashtags.all %}
+
+                            <a href="{% url 'hashtag-posts' hashtag.slug %}"
+                               class="badge badge-primary mr-1 p-2">
+
+                                <i class="fas fa-hashtag"></i>{{ hashtag.text }}
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <!-- Прикреплённые файлы -->
+                {% if post.files.all or user == post.owner %}
+
+                    <div class="border-top pt-3 mt-3">
+
+                        <h6 class="font-weight-bold mb-2">
+                            <i class="fas fa-paperclip mr-1"></i>
+                            Файлы публикации
+                        </h6>
+
+                        {% if post.files.all %}
+
+                            <div class="list-group mb-3">
+
+                                {% for file in post.files.all %}
+
+                                    <div class="list-group-item d-flex align-items-center px-2">
+
+                                        <a href="{{ file.file_path.url }}"
+                                           class="text-break flex-grow-1"
+                                           target="_blank">
+
+                                            <i class="fas fa-file mr-2"></i>
+
+                                            {{ file.title }}
+
+                                            <i class="fas fa-external-link-alt
+                                                      ml-1"></i>
+
+                                        </a>
+
+                                        {% if user == post.owner %}
+
+                                            <form method="post"
+                                                  action="{% url 'post_delete_file' file.pk %}"
+                                                  class="ml-2">
+
+                                                {% csrf_token %}
+
+                                                <input type="hidden"
+                                                       name="next"
+                                                       value="{{ request.get_full_path }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm text-danger"
+                                                        title="Удалить файл"
+                                                        onclick="return confirm('Удалить этот файл?');">
+
+                                                    <i class="fas fa-trash"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% elif user == post.owner %}
+
+                            <p class="text-muted small mb-2">
+                                К публикации пока не прикреплён ни один файл.
+                            </p>
+
+                        {% endif %}
+
+                        {% if user == post.owner %}
+
+                            <!-- Загрузка файла: только владельцу.
+                                 Проверяются владелец (в представлении),
+                                 тип и размер файла (в форме и валидаторах). -->
+                            <form method="post"
+                                  action="{% url 'post_add_file' post.pk %}"
+                                  enctype="multipart/form-data"
+                                  class="mt-2">
+
+                                {% csrf_token %}
+
+                                {% bootstrap_form attachment_form %}
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary mt-1">
+
+                                    <i class="fas fa-paperclip mr-1"></i>
+                                    Прикрепить файл
+
+                                </button>
+
+                                <small class="form-text text-muted mt-1">
+                                    До 5 МБ. Разрешены: jpg, jpeg, png, gif, webp, pdf, txt,
+                                    doc, docx, xls, xlsx, ppt, pptx, zip.
+                                </small>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Нижняя панель -->
+            <div class="card-footer bg-white">
+
+                <div class="d-flex align-items-center">
+
+                    <!-- Лайк -->
+                    {% if user.is_authenticated %}
+
+                        <form method="post"
+                              action="{% url 'post_like' post.pk %}"
+                              class="mr-2">
+
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+
+                                <i class="far fa-heart mr-1"></i>
+                                {{ post.likes.count }}
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <span class="text-muted mr-3">
+                            <i class="far fa-heart mr-1"></i>
+                            {{ post.likes.count }}
+                        </span>
+
+                    {% endif %}
+
+                    <!-- Просмотры -->
+                    <span class="text-muted ml-auto">
+
+                        <i class="far fa-eye mr-1"></i>
+
+                        {{ post.views.count }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- Комментарии -->
+        <section id="comments" class="card shadow-sm">
+
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">
+                    <i class="far fa-comment mr-2"></i>
+                    Комментарии
+                    <span class="badge badge-secondary ml-1">{{ post.comments.count }}</span>
+                </h2>
+            </div>
+
+            <div class="card-body">
+
+                {% for comment in comments %}
+
+                    <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-bottom-0 pb-0 mb-0{% endif %}">
+
+                        <div class="d-flex align-items-center mb-1">
+
+                            <strong class="mr-2">{{ comment.creator.username|default:"Гость" }}</strong>
+
+                            <small class="text-muted">
+                                {{ comment.created_at|date:"d.m.Y H:i" }}
+                            </small>
+
+                        </div>
+
+                        <div class="text-break">
+                            {{ comment.text|linebreaksbr }}
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-muted mb-0">
+                        <i class="far fa-comment-dots mr-1"></i>
+                        Комментариев пока нет. Будьте первым!
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="card-footer bg-white">
+
+                {% if user.is_authenticated %}
+
+                    <form method="post" class="text-break">
+                        {% csrf_token %}
+
+                        {% bootstrap_form comment_form %}
+
+                        <button type="submit" class="btn btn-primary mt-2">
+                            <i class="fas fa-paper-plane mr-1"></i>Отправить
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        <a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <p class="mt-3">
+            <a href="{% url 'posts-list' %}">
+                <i class="fas fa-arrow-left mr-1"></i>Ко всем публикациям
+            </a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
